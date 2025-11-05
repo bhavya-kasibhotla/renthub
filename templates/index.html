@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentHub - Rent Anything, Anytime</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light-gray: #f3f4f6;
+            --border: #e5e7eb;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light-gray);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: var(--white);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a, .nav-links button {
+            color: var(--dark);
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links button:hover {
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* Search & Filters */
+        .search-section {
+            max-width: 1200px;
+            margin: -3rem auto 2rem;
+            padding: 0 2rem;
+        }
+
+        .search-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Items Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .item-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .item-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: var(--light-gray);
+        }
+
+        .item-content {
+            padding: 1.5rem;
+        }
+
+        .item-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-category {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: var(--light-gray);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.8rem;
+        }
+
+        .item-location {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .item-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .item-rating {
+            color: var(--warning);
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .review {
+            background: var(--light-gray);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .review-user {
+            font-weight: 600;
+        }
+
+        .review-rating {
+            color: var(--warning);
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid var(--danger);
+        }
+
+        /* Dashboard */
+        .dashboard-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            border: none;
+            background: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .rental-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .rental-info {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .rental-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="showHome()">🏠 RentHub</div>
+            <div class="nav-links">
+                <a onclick="showHome()">Browse</a>
+                <a id="myRentalsLink" class="hidden" onclick="showDashboard()">My Rentals</a>
+                <button id="listItemBtn" class="hidden" onclick="showListItemModal()">List Item</button>
+                <button id="loginBtn" class="btn btn-primary" onclick="showLoginModal()">Login</button>
+                <button id="signupBtn" class="btn btn-secondary" onclick="showSignupModal()">Sign Up</button>
+                <span id="userGreeting" class="hidden"></span>
+                <button id="logoutBtn" class="btn btn-secondary hidden" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="heroSection">
+        <h1>Rent Anything, Anytime</h1>
+        <p>From houses to vehicles to furniture - find what you need nearby</p>
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-card">
+            <form class="search-form" onsubmit="searchItems(event)">
+                <div class="form-group">
+                    <label>Search</label>
+                    <input type="text" id="searchInput" placeholder="What are you looking for?">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="categoryFilter">
+                        <option value="">All Categories</option>
+                        <option value="house">House</option>
+                        <option value="vehicle">Vehicle</option>
+                        <option value="furniture">Furniture</option>
+                        <option value="electronics">Electronics</option>
+                        <option value="tools">Tools</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="locationFilter" placeholder="City or State">
+                </div>
+                <div class="form-group">
+                    <label>Max Price</label>
+                    <input type="number" id="maxPriceFilter" placeholder="Per day">
+                </div>
+            </form>
+            <button class="btn btn-primary" onclick="loadItems()">Search</button>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Alert -->
+        <div id="alert" class="alert"></div>
+
+        <!-- Items Grid -->
+        <div id="itemsSection">
+            <h2 style="margin-bottom: 1.5rem;">Available Rentals</h2>
+            <div class="items-grid" id="itemsGrid"></div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboardSection" class="hidden">
+            <h2 style="margin-bottom: 1.5rem;">My Dashboard</h2>
+            <div class="dashboard-tabs">
+                <button class="tab active" onclick="switchTab('bookings')">My Bookings</button>
+                <button class="tab" onclick="switchTab('listings')">My Listings</button>
+            </div>
+            
+            <div id="bookingsTab" class="tab-content active">
+                <div id="bookingsContainer"></div>
+            </div>
+            
+            <div id="listingsTab" class="tab-content">
+                <div id="listingsContainer"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login</h2>
+                <button class="close-modal" onclick="closeModal('loginModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="login(event)">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sign Up</h2>
+                <button class="close-modal" onclick="closeModal('signupModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="signup(event)">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="signupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signupPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign Up</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- List Item Modal -->
+    <div id="listItemModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>List Your Item</h2>
+                <button class="close-modal" onclick="closeModal('listItemModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="listItem(event)">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="itemTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="itemCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="house">House</option>
+                            <option value="vehicle">Vehicle</option>
+                            <option value="furniture">Furniture</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="tools">Tools</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price</label>
+                        <input type="number" id="itemPrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price Type</label>
+                        <select id="itemPriceType" required>
+                            <option value="day">Per Day</option>
+                            <option value="week">Per Week</option>
+                            <option value="month">Per Month</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="itemLocation" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="itemDescription" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Image</label>
+                        <input type="file" id="itemImage" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">List Item</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Item Detail Modal -->
+    <div id="itemDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="detailTitle"></h2>
+                <button class="close-modal" onclick="closeModal('itemDetailModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="itemDetailBody"></div>
+        </div>
+    </div>
+
+    <!-- Rent Modal -->
+    <div id="rentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Book Rental</h2>
+                <button class="close-modal" onclick="closeModal('rentModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="rentItem(event)">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="rentStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" id="rentEndDate" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Book Now</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentItemId = null;
+        let isLoggedIn = false;
+
+        // Image helper functions
+        function getImageUrl(imageName, category) {
+            if (imageName && imageName !== 'default.jpg') {
+                return `/static/uploads/${imageName}`;
+            }
+            return getPlaceholderImage(category);
+        }
+
+        function getPlaceholderImage(category) {
+            const placeholders = {
+                'house': 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=400&h=300&fit=crop',
+                'vehicle': 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=400&h=300&fit=crop',
+                'furniture': 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=300&fit=crop',
+                'electronics': 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&h=300&fit=crop',
+                'tools': 'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=400&h=300&fit=crop',
+                'other': 'https://images.unsplash.com/photo-1560184897-ae75f418493e?w=400&h=300&fit=crop',
+                'general': 'https://images.unsplash.com/photo-1560184897-ae75f418493e?w=400&h=300&fit=crop'
+            };
+            return placeholders[category] || placeholders['other'];
+        }
+
+        // Check auth on load
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/check-auth');
+                const data = await res.json();
+                if (data.logged_in) {
+                    isLoggedIn = true;
+                    updateUIForLoggedIn(data.user_name);
+                }
+            } catch (err) {
+                console.error('Auth check failed:', err);
+            }
+        }
+
+        function updateUIForLoggedIn(userName) {
+            document.getElementById('loginBtn').classList.add('hidden');
+            document.getElementById('signupBtn').classList.add('hidden');
+            document.getElementById('userGreeting').classList.remove('hidden');
+            document.getElementById('userGreeting').textContent = `Hi, ${userName}!`;
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('listItemBtn').classList.remove('hidden');
+            document.getElementById('myRentalsLink').classList.remove('hidden');
+        }
+
+        function updateUIForLoggedOut() {
+            isLoggedIn = false;
+            document.getElementById('loginBtn').classList.remove('hidden');
+            document.getElementById('signupBtn').classList.remove('hidden');
+            document.getElementById('userGreeting').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            document.getElementById('listItemBtn').classList.add('hidden');
+            document.getElementById('myRentalsLink').classList.add('hidden');
+        }
+
+        // Load items
+        async function loadItems() {
+            const search = document.getElementById('searchInput').value;
+            const category = document.getElementById('categoryFilter').value;
+            const location = document.getElementById('locationFilter').value;
+            const maxPrice = document.getElementById('maxPriceFilter').value;
+
+            let url = '/api/items?';
+            if (search) url += `search=${encodeURIComponent(search)}&`;
+            if (category) url += `category=${category}&`;
+            if (location) url += `location=${encodeURIComponent(location)}&`;
+            if (maxPrice) url += `max_price=${maxPrice}&`;
+
+            try {
+                const res = await fetch(url);
+                const items = await res.json();
+                displayItems(items);
+            } catch (err) {
+                showAlert('Failed to load items', 'error');
+            }
+        }
+
+        function displayItems(items) {
+            const grid = document.getElementById('itemsGrid');
+            if (items.length === 0) {
+                grid.innerHTML = '<p>No items found. Try adjusting your filters.</p>';
+                return;
+            }
+
+            grid.innerHTML = items.map(item => {
+                const imageUrl = getImageUrl(item.image, item.category);
+                return `
+                <div class="item-card" onclick="showItemDetail(${item.id})">
+                    <img src="${imageUrl}" alt="${item.title}" class="item-image" onerror="this.src='${getPlaceholderImage(item.category)}'">
+                    <div class="item-content">
+                        <h3 class="item-title">${item.title}</h3>
+                        <span class="item-category">${item.category}</span>
+                        <div class="item-location">📍 ${item.location}</div>
+                        <div class="item-price">${item.price}/<small>${item.price_type}</small></div>
+                        <div class="item-rating">⭐ ${item.rating > 0 ? item.rating : 'No reviews yet'}</div>
+                        <div style="color: var(--gray); font-size: 0.9rem; margin-top: 0.5rem;">by ${item.owner_name}</div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // Show item detail
+        async function showItemDetail(id) {
+            try {
+                const res = await fetch(`/api/item/${id}`);
+                const item = await res.json();
+                
+                document.getElementById('detailTitle').textContent = item.title;
+                document.getElementById('itemDetailBody').innerHTML = `
+                    <img src="/static/uploads/${item.image}" alt="${item.title}" class="detail-image" onerror="this.src='https://via.placeholder.com/600x300?text=No+Image'">
+                    
+                    <div class="detail-section">
+                        <h3>Details</h3>
+                        <p><strong>Category:</strong> ${item.category}</p>
+                        <p><strong>Location:</strong> ${item.location}</p>
+                        <p><strong>Price:</strong> $${item.price} per ${item.price_type}</p>
+                        <p><strong>Owner:</strong> ${item.owner_name}</p>
+                        <p><strong>Contact:</strong> ${item.owner_email}</p>
+                        <p><strong>Rating:</strong> ⭐ ${item.rating > 0 ? item.rating : 'No reviews yet'}</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Description</h3>
+                        <p>${item.description}</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Reviews</h3>
+                        ${item.reviews.length > 0 ? item.reviews.map(r => `
+                            <div class="review">
+                                <div class="review-header">
+                                    <span class="review-user">${r.user_name}</span>
+                                    <span class="review-rating">${'⭐'.repeat(r.rating)}</span>
+                                </div>
+                                <p>${r.comment}</p>
+                                <small style="color: var(--gray);">${r.created_at}</small>
+                            </div>
+                        `).join('') : '<p>No reviews yet</p>'}
+                    </div>
+
+                    ${isLoggedIn ? `<button class="btn btn-primary" style="width: 100%;" onclick="showRentModal(${item.id})">Book This Item</button>` : '<p style="color: var(--gray); text-align: center;">Please login to book this item</p>'}
+                `;
+
+                document.getElementById('itemDetailModal').classList.add('active');
+            } catch (err) {
+                showAlert('Failed to load item details', 'error');
+            }
+        }
+
+        // Login
+        async function login(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({email, password})
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    showAlert('Login successful!', 'success');
+                    updateUIForLoggedIn(data.user_name);
+                    closeModal('loginModal');
+                    loadItems();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (err) {
+                showAlert('Login failed', 'error');
+            }
+        }
+
+        // Signup
+        async function signup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+
+            try {
+                const res = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({name, email, password})
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    showAlert('Signup successful!', 'success');
+                    updateUIForLoggedIn(name);
+                    closeModal('signupModal');
+                    loadItems();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (err) {
+                showAlert('Signup failed', 'error');
+            }
+        }
+
+        // Logout
+        async function logout() {
+            try {
+                await fetch('/api/logout', {method: 'POST'});
+                showAlert('Logged out successfully', 'success');
+                updateUIForLoggedOut();
+                showHome();
+            } catch (err) {
+                showAlert('Logout failed', 'error');
+            }
+        }
+
+        // List item
+        async function listItem(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('title', document.getElementById('itemTitle').value);
+            formData.append('category', document.getElementById('itemCategory').value);
+            formData.append('price', document.getElementById('itemPrice').value);
+            formData.append('price_type', document.getElementById('itemPriceType').value);
+            formData.append('location', document.getElementById('itemLocation').value);
+            formData.append('description', document.getElementById('itemDescription').value);
+            
+            const imageFile = document.getElementById('itemImage').files[0];
+            if (imageFile) {
+                formData.append('image', imageFile);
+            }
+
+            try {
+                const res = await fetch('/api/list-item', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    showAlert('Item listed successfully!', 'success');
+                    closeModal('listItemModal');
+                    e.target.reset();
+                    loadItems();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (err) {
+                showAlert('Failed to list item', 'error');
+            }
+        }
+
+        // Rent item
+        function showRentModal(itemId) {
+            currentItemId = itemId;
+            closeModal('itemDetailModal');
+            document.getElementById('rentModal').classList.add('active');
+            
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('rentStartDate').min = today;
+            document.getElementById('rentEndDate').min = today;
+        }
+
+        async function rentItem(e) {
+            e.preventDefault();
+            const startDate = document.getElementById('rentStartDate').value;
+            const endDate = document.getElementById('rentEndDate').value;
+
+            if (new Date(endDate) < new Date(startDate)) {
+                showAlert('End date must be after start date', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/rent/${currentItemId}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({start_date: startDate, end_date: endDate})
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    showAlert('Rental booked successfully!', 'success');
+                    closeModal('rentModal');
+                    e.target.reset();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (err) {
+                showAlert('Failed to book rental', 'error');
+            }
+        }
+
+        // Dashboard
+        async function showDashboard() {
+            if (!isLoggedIn) {
+                showAlert('Please login first', 'error');
+                return;
+            }
+
+            document.getElementById('itemsSection').classList.add('hidden');
+            document.getElementById('dashboardSection').classList.remove('hidden');
+            document.getElementById('heroSection').classList.add('hidden');
+            loadDashboardData();
+        }
+
+        async function loadDashboardData() {
+            try {
+                const res = await fetch('/api/my-rentals');
+                const data = await res.json();
+
+                // Display bookings
+                const bookingsContainer = document.getElementById('bookingsContainer');
+                if (data.bookings.length === 0) {
+                    bookingsContainer.innerHTML = '<p>You haven\'t made any bookings yet.</p>';
+                } else {
+                    bookingsContainer.innerHTML = data.bookings.map(r => `
+                        <div class="rental-card">
+                            <div class="rental-info">
+                                <img src="/static/uploads/${r.item_image}" alt="${r.item_title}" class="rental-image" onerror="this.src='https://via.placeholder.com/100?text=No+Image'">
+                                <div style="flex: 1;">
+                                    <h3>${r.item_title}</h3>
+                                    <p><strong>Owner:</strong> ${r.owner_name}</p>
+                                    <p><strong>Dates:</strong> ${r.start_date} to ${r.end_date}</p>
+                                    <p><strong>Total:</strong> ${r.total_price}</p>
+                                    <span class="status-badge status-${r.status}">${r.status}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                // Display listings
+                const listingsContainer = document.getElementById('listingsContainer');
+                if (data.listed_items.length === 0) {
+                    listingsContainer.innerHTML = '<p>You haven\'t listed any items yet. <button class="btn btn-primary" onclick="showListItemModal()">List Your First Item</button></p>';
+                } else {
+                    listingsContainer.innerHTML = data.listed_items.map(item => `
+                        <div class="rental-card">
+                            <div class="rental-info">
+                                <img src="/static/uploads/${item.image}" alt="${item.title}" class="rental-image" onerror="this.src='https://via.placeholder.com/100?text=No+Image'">
+                                <div style="flex: 1;">
+                                    <h3>${item.title}</h3>
+                                    <p><strong>Category:</strong> ${item.category}</p>
+                                    <p><strong>Price:</strong> ${item.price}</p>
+                                    <p><strong>Location:</strong> ${item.location}</p>
+                                    <p><strong>Rentals:</strong> ${item.rental_count}</p>
+                                    <p><strong>Status:</strong> ${item.available ? 'Available' : 'Unavailable'}</p>
+                                    <button class="btn btn-secondary" style="margin-top: 0.5rem;" onclick="deleteItem(${item.id})">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (err) {
+                showAlert('Failed to load dashboard data', 'error');
+            }
+        }
+
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(`${tab}Tab`).classList.add('active');
+        }
+
+        async function deleteItem(itemId) {
+            if (!confirm('Are you sure you want to delete this item?')) return;
+
+            try {
+                const res = await fetch(`/api/delete-item/${itemId}`, {method: 'DELETE'});
+                const data = await res.json();
+                if (res.ok) {
+                    showAlert('Item deleted successfully', 'success');
+                    loadDashboardData();
+                } else {
+                    showAlert(data.error, 'error');
+                }
+            } catch (err) {
+                showAlert('Failed to delete item', 'error');
+            }
+        }
+
+        // Navigation
+        function showHome() {
+            document.getElementById('itemsSection').classList.remove('hidden');
+            document.getElementById('dashboardSection').classList.add('hidden');
+            document.getElementById('heroSection').classList.remove('hidden');
+            loadItems();
+        }
+
+        // Modal functions
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        function showSignupModal() {
+            document.getElementById('signupModal').classList.add('active');
+        }
+
+        function showListItemModal() {
+            if (!isLoggedIn) {
+                showAlert('Please login first', 'error');
+                return;
+            }
+            document.getElementById('listItemModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // Alert
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type} show`;
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 4000);
+        }
+
+        // Search form
+        function searchItems(e) {
+            e.preventDefault();
+            loadItems();
+        }
+
+        // Initialize
+        checkAuth();
+        loadItems();
+    </script>
+</body>
+</html>

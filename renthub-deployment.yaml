@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: renthub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: renthub
+  template:
+    metadata:
+      labels:
+        app: renthub
+    spec:
+      containers:
+      - name: renthub
+        image: bhavyasri1623/renthub:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 5000
